@@ -112,6 +112,7 @@
     $('colPrefix').value = s.prefixColor; $('colNumber').value = s.numberColor;
     $('prefixPt').value = s.prefixPt; $('numberPt').value = s.numberPt; $('alignLabel').value = s.alignLabel;
     $('paperW').value = s.paperW; $('paperH').value = s.paperH; $('paperMargin').value = s.paperMargin;
+    syncPaperPick();
     $('codeTextPct').value = s.codeTextPct;
   }
   const article = () => $('article').value.trim();
@@ -455,7 +456,7 @@
       const base = safeFileName(`${Core.safeText(o.article)}_${Core.formatDate(o.dateIso)}_${o.start}-${end}`);
       const files = [
         withLabels ? { name: `${base}_этикетки.pdf`, bytes: labels, type: 'application/pdf', text: `Этикетки (${n} стр.)` } : null,
-        { name: `${base}_коды.pdf`, bytes: codes, type: 'application/pdf', text: withLabels ? `Коды для внешней упаковки (${n} стр.)` : `Коды «Честного знака» с артикулом и номером (${n} стр.)` },
+        { name: `${base}_коды_${o.paper.w}x${o.paper.h}.pdf`, bytes: codes, type: 'application/pdf', text: withLabels ? `Коды для внешней упаковки ${o.paper.w}×${o.paper.h} мм (${n} стр.)` : `Коды «Честного знака» с артикулом и номером ${o.paper.w}×${o.paper.h} мм (${n} стр.)` },
         { name: `${base}_журнал.csv`, bytes: new TextEncoder().encode(csv), type: 'text/csv;charset=utf-8', text: 'Журнал: номер ↔ код (Excel/CSV)' },
       ].filter(Boolean);
       const url = (f) => URL.createObjectURL(new Blob([f.bytes], { type: f.type }));
@@ -527,6 +528,14 @@
     $('pvCodeCap').textContent = onlyCodes ? 'Код «Честного знака» с артикулом и номером' : 'Код для внешней упаковки (бумажка)';
     $('results').innerHTML = '';
     updateDerived(); schedulePreview();
+  }
+
+  // Размер бумажки кода: готовые варианты и «свой» (поля в настройках раскладки)
+  const PAPER_SIZES = { '20x30': [20, 30], '40x56': [40, 56] };
+  function syncPaperPick() {
+    const key = `${parseFloat($('paperW').value)}x${parseFloat($('paperH').value)}`;
+    const r = document.querySelector(`input[name=paper][value="${PAPER_SIZES[key] ? key : 'custom'}"]`);
+    if (r) r.checked = true;
   }
 
   let autosaveTimer = null;
@@ -859,6 +868,13 @@
 
     showTemplateInfo();
     try { const m = (await idbGetAll('meta')).find((x) => x.key === 'mode'); if (m && m.value === 'codes') document.querySelector('input[name=mode][value=codes]').checked = true; } catch (e) { /* нет */ }
+    document.querySelectorAll('input[name=paper]').forEach((r) => r.addEventListener('change', () => {
+      const v = PAPER_SIZES[r.value];
+      if (v) { $('paperW').value = v[0]; $('paperH').value = v[1]; }
+      else { document.querySelector('details.advanced').open = true; $('paperW').focus(); }
+      schedulePreview(); scheduleProfileAutosave();
+    }));
+    ['paperW', 'paperH'].forEach((id) => $(id).addEventListener('input', syncPaperPick));
     document.querySelectorAll('input[name=mode]').forEach((r) => r.addEventListener('change', () => { applyMode(); idbPut('meta', { key: 'mode', value: mode() }).catch(() => {}); }));
     applyMode();
   }

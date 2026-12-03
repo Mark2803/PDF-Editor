@@ -74,6 +74,12 @@
       <span class="muted small">Перетащите файл сюда или нажмите, чтобы выбрать</span>
       <span id="codesInfo" class="muted">Файл кодов не загружен</span>
     </label>
+    <div class="paper-pick">
+      <span>Размер бумажки кода:</span>
+      <label class="chip"><input type="radio" name="paper" value="20x30"> 20×30 мм</label>
+      <label class="chip"><input type="radio" name="paper" value="40x56"> 40×56 мм</label>
+      <label class="chip"><input type="radio" name="paper" value="custom"> свой размер</label>
+    </div>
     <div id="codesProblems"></div>
     <button id="btnCheckThese" class="ghost" hidden>Проверить эти коды в «Честном знаке»</button>
   </div>
@@ -102,7 +108,7 @@
       <label>Высота <input type="number" step="0.5" data-k="h"></label>
     </div>
     </div>
-    <h3>Бумажка кода</h3>
+    <h3>Бумажка кода (размер выбирается в блоке «Файлы»)</h3>
     <div class="row">
       <label>Ширина, мм <input id="paperW" type="number" step="1" min="10" value="20"></label>
       <label>Высота, мм <input id="paperH" type="number" step="1" min="10" value="30"></label>
